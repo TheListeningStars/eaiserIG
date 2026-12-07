@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eaiser
+      POSTGRES_PASSWORD: eaiser
+      POSTGRES_DB: eaiser
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eaiser"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://eaiser:eaiser@postgres:5432/eaiser
+      REDIS_URL: redis://redis:6379/0
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    build: ./backend
+    command: rq worker --url redis://redis:6379/0 default
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://eaiser:eaiser@postgres:5432/eaiser
+      REDIS_URL: redis://redis:6379/0
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
+    depends_on:
+      api: { condition: service_started }  # api creates tables on startup
+
+  dashboard:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  media:

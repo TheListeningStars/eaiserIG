@@ -1,0 +1,33 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+media/
+*.db
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+client_secret*.json
+credentials*
+service-account*.json
+# deps / build
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/
+build/
+dist/
+.dart_tool/
+.expo/
+.ipynb_checkpoints/
+.claude/worktrees/
+# os
+.DS_Store
